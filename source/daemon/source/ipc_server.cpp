@@ -647,33 +647,6 @@ bool backup_copy_tree(const std::string &src, const std::string &dst) {
   return ok;
 }
 
-Reply fan_preset(unsigned temp) {
-  std::string error;
-
-  if (temp == 0) {
-    int stock = config_integer("fan.stock", 0);
-
-    if (stock < (int)FAN_TARGET_MIN || stock > (int)FAN_TARGET_MAX)
-      return fail("The stock fan target is not known yet");
-
-    temp = (unsigned)stock;
-
-    if (!set_fan_target(temp, error))
-      return fail(error);
-
-    notify("Fan control: Automatic (stock %u C)", temp);
-
-    return ok("auto");
-  }
-
-  if (!set_fan_target(temp, error))
-    return fail(error);
-
-  notify("Fan control: target set to %u C", temp);
-
-  return ok(std::to_string(temp));
-}
-
 Reply backup_saves() {
   const char *usb = nullptr;
 
@@ -920,6 +893,141 @@ Reply sleep_timer(int minutes) {
   return ok(std::to_string(minutes));
 }
 
+static const char *const kConfigItems[] = {"config.ini", "plugins.ini",
+                                          "payloads.ini", "plugins",
+                                          "payloads", "cheats"};
+
+static const char *find_usb() {
+  for (const char *candidate :
+       {"/mnt/usb0", "/mnt/usb1", "/mnt/usb2", "/mnt/usb3"}) {
+    struct stat st {};
+
+    if (!stat(candidate, &st) && S_ISDIR(st.st_mode))
+      return candidate;
+  }
+
+  return nullptr;
+}
+
+Reply backup_config() {
+  const char *usb = find_usb();
+
+  if (!usb) {
+    notify("Config backup failed: no USB drive found");
+    return fail("No USB drive is connected");
+  }
+
+  const std::string dst = std::string(usb) + "/RebornHen_ConfigBackup";
+
+  mkdir(dst.c_str(), 0777);
+
+  int saved = 0, failed = 0;
+
+  for (const char *name : kConfigItems) {
+    const std::string src = std::string(HEN_DIRECTORY) + name;
+    struct stat st {};
+
+    if (lstat(src.c_str(), &st))
+      continue;
+
+    if (backup_copy_tree(src, dst + "/" + name))
+      ++saved;
+    else
+      ++failed;
+  }
+
+  if (saved == 0 && failed == 0) {
+    notify("Config backup: nothing to copy");
+    return ok("0");
+  }
+
+  notify("Config backup: %d item(s) saved to USB%s", saved,
+         failed ? " (some failed)" : "");
+
+  return ok(std::to_string(saved));
+}
+
+Reply restore_config() {
+  std::string backup;
+
+  for (const char *candidate :
+       {"/mnt/usb0", "/mnt/usb1", "/mnt/usb2", "/mnt/usb3"}) {
+    const std::string dir = std::string(candidate) + "/RebornHen_ConfigBackup";
+    struct stat st {};
+
+    if (!stat(dir.c_str(), &st) && S_ISDIR(st.st_mode)) {
+      backup = dir;
+      break;
+    }
+  }
+
+  if (backup.empty()) {
+    notify("Config restore failed: no RebornHen_ConfigBackup on USB");
+    return fail("No config backup was found on USB");
+  }
+
+  mkdir(HEN_DIRECTORY, 0777);
+
+  int restored = 0, failed = 0;
+
+  for (const char *name : kConfigItems) {
+    const std::string src = backup + "/" + name;
+    struct stat st {};
+
+    if (lstat(src.c_str(), &st))
+      continue;
+
+    const std::string dst = std::string(HEN_DIRECTORY) + name;
+
+    if (backup_copy_tree(src, dst)) {
+      chmod_tree(dst);
+      ++restored;
+    } else {
+      ++failed;
+    }
+  }
+
+  if (restored == 0 && failed == 0) {
+    notify("Config restore: nothing found on USB");
+    return ok("0");
+  }
+
+  notify("Config restored: %d item(s)%s. Restart RebornHen to apply.", restored,
+         failed ? " (some failed)" : "");
+
+  return ok(std::to_string(restored));
+}
+
+Reply show_crash() {
+  std::vector<std::string> names;
+
+  if (!list_dir("/data/crash", names) || names.empty()) {
+    notify("Crash log: no crashes recorded");
+    return ok("0");
+  }
+
+  std::string latest;
+  long newest = -1;
+
+  for (const std::string &name : names) {
+    struct stat st {};
+
+    if (stat(("/data/crash/" + name).c_str(), &st))
+      continue;
+
+    if ((long)st.st_mtime > newest) {
+      newest = (long)st.st_mtime;
+      latest = name;
+    }
+  }
+
+  notify("Crash log: %u entr%s, latest: %s", (unsigned)names.size(),
+         names.size() == 1 ? "y" : "ies",
+         latest.empty() ? "(unknown)" : latest.c_str());
+
+  return ok(std::to_string(names.size()));
+}
+
 Reply action(Request &request) {
   int32_t value = 0;
   std::string name, path, message;
@@ -989,18 +1097,6 @@ Reply action(Request &request) {
   case ACTION_CLEAN_CACHE:
     return clean_cache();
 
-  case ACTION_FAN_AUTO:
-    return fan_preset(0);
-
-  case ACTION_FAN_65:
-    return fan_preset(65);
-
-  case ACTION_FAN_70:
-    return fan_preset(70);
-
-  case ACTION_FAN_75:
-    return fan_preset(75);
-
   case ACTION_BACKUP_SAVES:
     return backup_saves();
 
@@ -1024,6 +1120,15 @@ Reply action(Request &request) {
 
   case ACTION_SLEEP_120:
     return sleep_timer(120);
+
+  case ACTION_BACKUP_CONFIG:
+    return backup_config();
+
+  case ACTION_RESTORE_CONFIG:
+    return restore_config();
+
+  case ACTION_SHOW_CRASH:
+    return show_crash();
   }
 
   return fail("Unknown action");

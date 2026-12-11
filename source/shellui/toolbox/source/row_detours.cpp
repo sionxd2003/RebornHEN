@@ -445,15 +445,7 @@ int on_press_detour(MonoObject *Instance, MonoObject *element, MonoObject *e) {
     ipc_send(ACTION, {(int32_t)ACTION_RESTART_DAEMON});
   } else if (id == "id_clean_cache") {
     ipc_send(ACTION, {(int32_t)ACTION_CLEAN_CACHE});
-  } else if (id == "id_fan_auto") {
-    ipc_send(ACTION, {(int32_t)ACTION_FAN_AUTO});
-  } else if (id == "id_fan_65") {
-    ipc_send(ACTION, {(int32_t)ACTION_FAN_65});
-  } else if (id == "id_fan_70") {
-    ipc_send(ACTION, {(int32_t)ACTION_FAN_70});
-  } else if (id == "id_fan_75") {
-    ipc_send(ACTION, {(int32_t)ACTION_FAN_75});
-  } else if (id == "id_backup_saves") {
+    } else if (id == "id_backup_saves") {
     ipc_send(ACTION, {(int32_t)ACTION_BACKUP_SAVES});
   } else if (id == "id_restore_saves") {
     ipc_send(ACTION, {(int32_t)ACTION_RESTORE_SAVES});
@@ -471,6 +463,12 @@ int on_press_detour(MonoObject *Instance, MonoObject *element, MonoObject *e) {
     ipc_send(ACTION, {(int32_t)ACTION_SLEEP_60});
   } else if (id == "id_sleep_120") {
     ipc_send(ACTION, {(int32_t)ACTION_SLEEP_120});
+  } else if (id == "id_backup_config") {
+    ipc_send(ACTION, {(int32_t)ACTION_BACKUP_CONFIG});
+  } else if (id == "id_restore_config") {
+    ipc_send(ACTION, {(int32_t)ACTION_RESTORE_CONFIG});
+  } else if (id == "id_show_crash") {
+    ipc_send(ACTION, {(int32_t)ACTION_SHOW_CRASH});
   } else if (id == "id_remote_play") {
     show_remote_play(current_setting_page(), element);
   } else if (id == "id_config_fan_reset") {

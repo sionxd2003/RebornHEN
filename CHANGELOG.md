@@ -20,6 +20,15 @@ along with this program; see the file COPYING. If not, see
 
 Every release, newest first. Changes apply to both consoles unless marked **PS4** or **PS5**.
 
+## [1.04]
+
+Cleanup and new maintenance tools for PS4.
+
+- **Removed the redundant "Cooling / Fan Control" submenu.** The existing *Fan Target* slider (50-95 C) and *Reset Fan Target* already cover setting a target temperature and returning to stock, with more flexibility, so the preset submenu was duplicate functionality.
+- **Backup Config to USB** (System Maintenance): copies RebornHen settings, plugins and payloads (not installed packages) to `RebornHen_ConfigBackup` on a USB drive, for migration or recovery.
+- **Restore Config from USB** (System Maintenance): restores those settings from USB and fixes permissions (restart RebornHen to apply).
+- **Last Crash Info** (System Maintenance): reports how many crash logs are in `/data/crash` and the most recent one.
+
 ## [1.03]
 
 Recovery and boot-control switches for PS4.
