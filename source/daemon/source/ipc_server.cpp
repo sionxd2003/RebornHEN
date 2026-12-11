@@ -726,6 +726,200 @@ Reply backup_saves() {
   return ok(std::to_string(copied));
 }
 
+static void chmod_tree(const std::string &path) {
+  chmod(path.c_str(), 0777);
+
+  std::vector<std::string> names;
+
+  if (!list_dir(path, names))
+    return;
+
+  for (const std::string &name : names) {
+    const std::string child = path + "/" + name;
+    struct stat st {};
+
+    if (lstat(child.c_str(), &st))
+      continue;
+
+    if (S_ISDIR(st.st_mode))
+      chmod_tree(child);
+    else
+      chmod(child.c_str(), 0777);
+  }
+}
+
+Reply restore_saves() {
+  std::string backup;
+
+  for (const char *candidate :
+       {"/mnt/usb0", "/mnt/usb1", "/mnt/usb2", "/mnt/usb3"}) {
+    const std::string dir = std::string(candidate) + "/RebornHen_SaveBackup";
+    struct stat st {};
+
+    if (!stat(dir.c_str(), &st) && S_ISDIR(st.st_mode)) {
+      backup = dir;
+      break;
+    }
+  }
+
+  if (backup.empty()) {
+    notify("Restore failed: no RebornHen_SaveBackup folder on USB");
+    return fail("No save backup was found on USB");
+  }
+
+  std::vector<std::string> entries;
+
+  if (!list_dir(backup, entries))
+    return fail("Cannot read the backup folder");
+
+  const std::string suffix = "_savedata";
+  int restored = 0, failed = 0;
+
+  for (const std::string &entry : entries) {
+    if (entry.size() <= suffix.size() ||
+        entry.compare(entry.size() - suffix.size(), suffix.size(), suffix))
+      continue;
+
+    const std::string user = entry.substr(0, entry.size() - suffix.size());
+    const std::string home = "/user/home/" + user;
+    struct stat st {};
+
+    if (stat(home.c_str(), &st) || !S_ISDIR(st.st_mode))
+      continue;
+
+    const std::string dst = home + "/savedata";
+
+    if (backup_copy_tree(backup + "/" + entry, dst)) {
+      chmod_tree(dst);
+      ++restored;
+    } else {
+      ++failed;
+    }
+  }
+
+  if (restored == 0 && failed == 0) {
+    notify("Restore: no matching save folders were found on USB");
+    return ok("0");
+  }
+
+  notify("Restore: %d save folder(s) restored from USB%s", restored,
+         failed ? " (some failed)" : "");
+
+  return ok(std::to_string(restored));
+}
+
+Reply purge_updates() {
+  size_t removed = 0;
+  int folders = 0;
+
+  for (const char *dir : {"/user/download", "/user/patch"}) {
+    if (!path_exists(dir))
+      continue;
+
+    removed += clear_directory(dir);
+    ++folders;
+  }
+
+  if (folders == 0) {
+    notify("Purge updates: no pending-update folders are present");
+    return ok("0");
+  }
+
+  notify("Purge updates: removed %u stalled update file(s)", (unsigned)removed);
+
+  return ok(std::to_string(removed));
+}
+
+Reply storage_health() {
+  std::string report;
+
+  for (const char *mount : {"/user", "/mnt/usb0"}) {
+    struct statfs sb {};
+
+    if (statfs(mount, &sb))
+      continue;
+
+    const double unit = 1024.0 * 1024.0 * 1024.0;
+    const uint64_t bs = sb.f_bsize ? (uint64_t)sb.f_bsize : 512;
+    const double total = (double)((uint64_t)sb.f_blocks * bs) / unit;
+    const double freeb = (double)((uint64_t)sb.f_bavail * bs) / unit;
+    const double used = total > freeb ? total - freeb : 0.0;
+
+    bool readable = false;
+
+    if (DIR *d = opendir(mount)) {
+      readable = true;
+      closedir(d);
+    }
+
+    char line[160];
+
+    snprintf(line, sizeof(line),
+             "%s: %.1f GiB free / %.1f GiB (used %.1f), read %s", mount, freeb,
+             total, used, readable ? "OK" : "FAIL");
+
+    if (!report.empty())
+      report += "  |  ";
+
+    report += line;
+  }
+
+  if (report.empty()) {
+    notify("Storage check: no internal or USB drive was found");
+    return ok();
+  }
+
+  notify("%s", report.c_str());
+
+  return ok(report);
+}
+
+static std::atomic<int64_t> sleep_deadline{0};
+static std::atomic<bool> sleep_thread_up{false};
+
+static int64_t monotonic_seconds() {
+  struct timespec ts {};
+
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+
+  return (int64_t)ts.tv_sec;
+}
+
+static void *sleep_timer_thread(void *) {
+  for (;;) {
+    const int64_t deadline = sleep_deadline.load();
+
+    if (deadline > 0 && monotonic_seconds() >= deadline) {
+      sleep_deadline.store(0);
+      notify("Sleep timer elapsed: entering Rest Mode now");
+#ifdef __ORBIS__
+      sceSystemStateMgrSendSystemNotificationForRebootStandby();
+#endif
+    }
+
+    sleep(2);
+  }
+
+  return nullptr;
+}
+
+Reply sleep_timer(int minutes) {
+  if (minutes <= 0) {
+    sleep_deadline.store(0);
+    notify("Sleep timer cancelled");
+    return ok("off");
+  }
+
+  sleep_deadline.store(monotonic_seconds() + (int64_t)minutes * 60);
+
+  if (!sleep_thread_up.exchange(true))
+    spawn_thread(sleep_timer_thread);
+
+  notify("Sleep timer set: Rest Mode in %d minutes", minutes);
+
+  return ok(std::to_string(minutes));
+}
+
 Reply action(Request &request) {
   int32_t value = 0;
   std::string name, path, message;
@@ -809,6 +1003,27 @@ Reply action(Request &request) {
 
   case ACTION_BACKUP_SAVES:
     return backup_saves();
+
+  case ACTION_RESTORE_SAVES:
+    return restore_saves();
+
+  case ACTION_PURGE_UPDATES:
+    return purge_updates();
+
+  case ACTION_STORAGE_HEALTH:
+    return storage_health();
+
+  case ACTION_SLEEP_OFF:
+    return sleep_timer(0);
+
+  case ACTION_SLEEP_30:
+    return sleep_timer(30);
+
+  case ACTION_SLEEP_60:
+    return sleep_timer(60);
+
+  case ACTION_SLEEP_120:
+    return sleep_timer(120);
   }
 
   return fail("Unknown action");

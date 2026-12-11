@@ -16,6 +16,7 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.
 */
 
+#include "config.h"
 #include "daemon.h"
 #include "hooks.h"
 #include "log.h"
@@ -197,6 +198,8 @@ static void resume_after_rest(const char *why) {
   if (kstuff_reapply_shellcore())
     hen_log(ERROR, "[Rest] ShellCore patches were not re-checked: errno=%d",
             errno);
+
+  apply_update_block(config_enabled("updates.blocked"));
 #endif
 }
 

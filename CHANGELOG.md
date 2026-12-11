@@ -20,6 +20,19 @@ along with this program; see the file COPYING. If not, see
 
 Every release, newest first. Changes apply to both consoles unless marked **PS4** or **PS5**.
 
+## [1.02]
+
+A power, maintenance and save-management pack for PS4, built on the ShellUI <-> daemon IPC.
+
+- **Rest Mode Support:** confirmed network services (FTP/WebSrv/klog/sh/rpc/gdb) are paused on suspend and revived on wake, and kstuff ShellCore patches are re-applied on resume; now the System Update Blocker overmount is also re-applied after waking, avoiding update staging slipping through.
+- **Restore Saves from USB** (System Maintenance): reads `RebornHen_SaveBackup` from a USB drive and restores it to `/user/home/*/savedata`, fixing permissions afterwards.
+- **Purge Pending Updates** (System Maintenance): clears stalled game updates from `/user/download` and `/user/patch`.
+- **Sleep Timer** (System Maintenance): Off / 30 / 60 / 120 min; a daemon thread sends the console to Rest Mode when the timer elapses.
+- **Storage & Health Check** (System Maintenance): notification with free/used space for the internal drive and USB, plus a quick read test.
+- **Fix CMOS Clock** (System Maintenance): syncs the kernel clock from network time (no Sony servers), reusing the existing clock path.
+
+Not included: LED & Buzzer control was deferred — the DS4 lightbar needs libScePad and there is no native buzzer path in the current SDK link set, so adding it would mean a new external dependency.
+
 ## [1.01]
 
 New native PS4 utilities, built on the RebornHen ShellUI <-> daemon IPC.

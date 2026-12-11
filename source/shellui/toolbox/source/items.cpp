@@ -107,6 +107,30 @@ int toolbox_command(const std::string &id) {
   if (id == "id_backup_saves")
     return ACTION | ACTION_BACKUP_SAVES << kToolboxShift;
 
+  if (id == "id_restore_saves")
+    return ACTION | ACTION_RESTORE_SAVES << kToolboxShift;
+
+  if (id == "id_purge_updates")
+    return ACTION | ACTION_PURGE_UPDATES << kToolboxShift;
+
+  if (id == "id_storage_health")
+    return ACTION | ACTION_STORAGE_HEALTH << kToolboxShift;
+
+  if (id == "id_fix_clock")
+    return ACTION | ACTION_SYNC_CLOCK << kToolboxShift;
+
+  if (id == "id_sleep_off")
+    return ACTION | ACTION_SLEEP_OFF << kToolboxShift;
+
+  if (id == "id_sleep_30")
+    return ACTION | ACTION_SLEEP_30 << kToolboxShift;
+
+  if (id == "id_sleep_60")
+    return ACTION | ACTION_SLEEP_60 << kToolboxShift;
+
+  if (id == "id_sleep_120")
+    return ACTION | ACTION_SLEEP_120 << kToolboxShift;
+
   return -1;
 }
 

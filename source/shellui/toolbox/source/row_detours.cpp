@@ -455,6 +455,22 @@ int on_press_detour(MonoObject *Instance, MonoObject *element, MonoObject *e) {
     ipc_send(ACTION, {(int32_t)ACTION_FAN_75});
   } else if (id == "id_backup_saves") {
     ipc_send(ACTION, {(int32_t)ACTION_BACKUP_SAVES});
+  } else if (id == "id_restore_saves") {
+    ipc_send(ACTION, {(int32_t)ACTION_RESTORE_SAVES});
+  } else if (id == "id_purge_updates") {
+    ipc_send(ACTION, {(int32_t)ACTION_PURGE_UPDATES});
+  } else if (id == "id_storage_health") {
+    ipc_send(ACTION, {(int32_t)ACTION_STORAGE_HEALTH});
+  } else if (id == "id_fix_clock") {
+    ipc_send(ACTION, {(int32_t)ACTION_SYNC_CLOCK});
+  } else if (id == "id_sleep_off") {
+    ipc_send(ACTION, {(int32_t)ACTION_SLEEP_OFF});
+  } else if (id == "id_sleep_30") {
+    ipc_send(ACTION, {(int32_t)ACTION_SLEEP_30});
+  } else if (id == "id_sleep_60") {
+    ipc_send(ACTION, {(int32_t)ACTION_SLEEP_60});
+  } else if (id == "id_sleep_120") {
+    ipc_send(ACTION, {(int32_t)ACTION_SLEEP_120});
   } else if (id == "id_remote_play") {
     show_remote_play(current_setting_page(), element);
   } else if (id == "id_config_fan_reset") {

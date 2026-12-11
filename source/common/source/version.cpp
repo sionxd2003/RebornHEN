@@ -18,7 +18,7 @@ along with this program; see the file COPYING. If not, see
 
 #include "version.h"
 
-#define VERSION_NAME "v1.01"
+#define VERSION_NAME "v1.02"
 
 #define PS4_BUILD "1"
 #define PS5_BUILD "1"
