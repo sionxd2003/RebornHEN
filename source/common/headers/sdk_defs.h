@@ -293,7 +293,7 @@ int sceLncUtilLaunchApp(const char *title_id, const char *argv[],
                         struct lnc_app_param *param);
 
 int sceSystemStateMgrGetCurrentState(void);
-int sceSystemStateMgrSendSystemNotificationForRebootStandby(void);
+int sceSystemStateMgrEnterStandby(void);
 
 int sceUserServiceInitialize(struct user_service_param *param);
 int sceUserServiceGetForegroundUser(int *userId);

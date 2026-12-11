@@ -893,7 +893,7 @@ static void *sleep_timer_thread(void *) {
       sleep_deadline.store(0);
       notify("Sleep timer elapsed: entering Rest Mode now");
 #ifdef __ORBIS__
-      sceSystemStateMgrSendSystemNotificationForRebootStandby();
+      sceSystemStateMgrEnterStandby();
 #endif
     }
 
