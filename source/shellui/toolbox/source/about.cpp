@@ -101,7 +101,7 @@ void append_qr_text(XMLDocument &doc, XMLElement *list, const char *page) {
       "Consider a small donation @ https://www.github.com/sponsors/ItsJokerZz "
       "<3",
       "Found a bug? Please report it @ "
-      "https://github.com/ItsJokerZz/nexHEN/issues",
+      "https://github.com/sionxd2003/RebornHEN/issues",
       "Feel free to hang out in the community Discord @ "
       "https://discord.gg/RjG4Whf",
       "This is not a support focused server, so please report issues on the "

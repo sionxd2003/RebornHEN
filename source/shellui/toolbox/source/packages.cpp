@@ -241,7 +241,7 @@ std::string package_upload_hint() {
 
   return "Upload or add a link from a browser at http://" +
          (address.empty() ? std::string("this console") : address) + ":" +
-         std::to_string(NEXHEN_PKG_PORT);
+         std::to_string(REBORNHEN_PKG_PORT);
 }
 
 struct PackageSource {

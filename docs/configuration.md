@@ -16,12 +16,12 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.
 -->
 
-# nexHEN files
+# RebornHen files
 
-Everything nexHEN keeps is in `/data/nexHEN/`. The toolbox writes these files for you, so you never have to touch them. Edit them by hand over FTP only if you want to; a missing file is created again with its defaults.
+Everything RebornHen keeps is in `/data/RebornHen/`. The toolbox writes these files for you, so you never have to touch them. Edit them by hand over FTP only if you want to; a missing file is created again with its defaults.
 
 - [Folder layout](#folder-layout)
-- [Where nexHEN looks for files](#where-nexhen-looks-for-files)
+- [Where RebornHen looks for files](#where-rebornhen-looks-for-files)
 - [config.ini](#configini)
 - [payloads.ini](#payloadsini)
 - [plugins.ini](#pluginsini)
@@ -30,7 +30,7 @@ Everything nexHEN keeps is in `/data/nexHEN/`. The toolbox writes these files fo
 ## Folder layout
 
 ```text
-nexHEN/
+RebornHen/
 ├── config.ini      every toolbox setting
 ├── payloads.ini    payload order and autoload
 ├── plugins.ini     plugin rules per title
@@ -41,19 +41,19 @@ nexHEN/
 └── cheats/         downloaded cheats
 ```
 
-## Where nexHEN looks for files
+## Where RebornHen looks for files
 
 Payloads, plugins and packages are found in several places, so you can keep them on a USB drive.
 
 | Kind | Folders searched, in order | Files |
 | --- | --- | --- |
-| Payloads | `/data/nexHEN/payloads`, `/data/nexHEN/plugins`, `/data/payloads`, `payloads` on each drive | PS4: `.elf`, `.bin` · PS5: `.elf`, `.self` |
-| Plugins | `/data/nexHEN/plugins`, `/data/plugins`, `plugins` on each drive | `.prx`, `.sprx`, `.elf`, `.self` |
-| Packages | `/data/nexHEN/pkgs`, `/data/pkgs`, the root of each drive and `pkgs` on each drive | `.pkg` |
+| Payloads | `/data/RebornHen/payloads`, `/data/RebornHen/plugins`, `/data/payloads`, `payloads` on each drive | PS4: `.elf`, `.bin` · PS5: `.elf`, `.self` |
+| Plugins | `/data/RebornHen/plugins`, `/data/plugins`, `plugins` on each drive | `.prx`, `.sprx`, `.elf`, `.self` |
+| Packages | `/data/RebornHen/pkgs`, `/data/pkgs`, the root of each drive and `pkgs` on each drive | `.pkg` |
 
 "Each drive" means `/mnt/usb0` to `/mnt/usb7` and `/mnt/ext0` to `/mnt/ext7`. Each drive gets its own page in the Package Installer, listing packages from its root and its `pkgs` folder. `payload.bin` and `eboot.bin` are never listed as payloads.
 
-On PS5, payloads installed with [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) are found too, in `/data/pldmgr/payloads/repo` and `/data/pldmgr/payloads/local`. They are searched after every folder above. A payload is known by its file name, so a file in an earlier folder wins over a Payload Manager copy with the same name. Loading one at startup in nexHEN is separate from Payload Manager's own autoload; turn on only one of them for each payload, or it starts twice.
+On PS5, payloads installed with [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) are found too, in `/data/pldmgr/payloads/repo` and `/data/pldmgr/payloads/local`. They are searched after every folder above. A payload is known by its file name, so a file in an earlier folder wins over a Payload Manager copy with the same name. Loading one at startup in RebornHen is separate from Payload Manager's own autoload; turn on only one of them for each payload, or it starts twice.
 
 ## config.ini
 
@@ -61,7 +61,7 @@ Lines starting with `;` or `#` are comments. Values are `true`, `false` or whole
 
 ### [services]
 
-Each service starts with nexHEN when it is `true`.
+Each service starts with RebornHen when it is `true`.
 
 | Key | Service | Default |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ Whole numbers from 0 to 255; `background.a` is the background opacity from 0 to 
 | Key | Meaning | Default |
 | --- | --- | --- |
 | `fan.target` | Fan Target in °C; `0` keeps the console's own | `0` |
-| `fan.stock` | The console's own target, saved by nexHEN for Reset Fan Target | `0` |
+| `fan.stock` | The console's own target, saved by RebornHen for Reset Fan Target | `0` |
 | `mounts.external` | Mount USB and External Drives | `false` |
 | `disc.close_player` | Close Disc Player on Load | `false` |
 | `disc.eject` | Eject Disc on Load | `false` |
@@ -161,7 +161,7 @@ Whole numbers from 0 to 255; `background.a` is the background opacity from 0 to 
 | --- | --- | --- |
 | `menu` | Debug Menu: `0` Off, `1` Mini Menu, `2` Full Menu | `2` |
 | `warned` | `1` once the Debug Settings warning has been shown | `0` |
-| `inject_shellui` | Not in the toolbox: load nexHEN into ShellUI; `false` leaves ShellUI stock | `true` |
+| `inject_shellui` | Not in the toolbox: load RebornHen into ShellUI; `false` leaves ShellUI stock | `true` |
 | `log_regmgr` | Not in the toolbox, PS5 only: log registry reads to the kernel log | `false` |
 | `dump_rnps` | Not in the toolbox, PS5 only: dump the home screen bundles for download over FTP | `false` |
 
@@ -209,11 +209,11 @@ Plugins are listed under a section that names the titles they belong to. [Plugin
 
 ```ini
 [DEFAULT]
-/data/nexHEN/plugins/everywhere.prx?autoload
+/data/RebornHen/plugins/everywhere.prx?autoload
 
 [CUSA00001]
-/data/nexHEN/plugins/game-fix.prx?autoload
-/data/nexHEN/plugins/manual.prx
+/data/RebornHen/plugins/game-fix.prx?autoload
+/data/RebornHen/plugins/manual.prx
 ```
 
 ## folders.json (PS5)
@@ -236,6 +236,6 @@ Home folders, written by the toolbox when you add, edit, rename or delete a fold
 | --- | --- |
 | `name` | The folder's name |
 | `titles` | Title IDs inside the folder, in order |
-| `icon` | Always saved empty; nexHEN picks the folder icon itself |
+| `icon` | Always saved empty; RebornHen picks the folder icon itself |
 
 Up to 16 folders with up to 64 titles each. A folder with no name or no valid title is skipped.

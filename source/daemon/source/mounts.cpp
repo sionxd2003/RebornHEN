@@ -61,7 +61,7 @@ static bool external_drive(const std::string &path) {
 
 #ifdef __ORBIS__
 
-static constexpr const char *mount_journal = SYS_TMP "nexhen-mounts.json";
+static constexpr const char *mount_journal = SYS_TMP "rebornhen-mounts.json";
 static std::mutex mount_mutex;
 static bool external_settled = false;
 

@@ -162,9 +162,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp "output/nexHEN-${{ matrix.platform }}.elf" "dist/RebornHen.elf"
+          cp "output/RebornHen-${{ matrix.platform }}.elf" "dist/RebornHen.elf"
           if [ -f output/payload.bin ]; then
             cp output/payload.bin dist/payload.bin
+            cp output/RebornHen.bin dist/RebornHen.bin
           fi
           echo "Staged files:"; ls -l dist
 

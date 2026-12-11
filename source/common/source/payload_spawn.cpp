@@ -100,11 +100,11 @@ bool is_legacy_elf(const uint8_t *data, size_t size) {
 }
 
 bool relay_bin(const uint8_t *data, size_t size) {
-  int fd = connect_local(NEXHEN_PAYLOAD_PORT, 15);
+  int fd = connect_local(REBORNHEN_PAYLOAD_PORT, 15);
 
   if (fd < 0) {
     hen_log(FAIL, "[Relay] binldr is not accepting connections on port %d: %s",
-            NEXHEN_PAYLOAD_PORT, strerror(errno));
+            REBORNHEN_PAYLOAD_PORT, strerror(errno));
     return false;
   }
 

@@ -32,9 +32,9 @@ along with this program; see the file COPYING. If not, see
 #define FAN_TARGET_MAX 95u
 #define FAN_TARGET_STOCK 79u
 
-#define NEXHEN_PAYLOAD_PORT 9090
+#define REBORNHEN_PAYLOAD_PORT 9090
 
-#define NEXHEN_PKG_PORT 12800
+#define REBORNHEN_PKG_PORT 12800
 
 #define SHELLUI_GUARD_PORT 9029
 
@@ -52,7 +52,7 @@ along with this program; see the file COPYING. If not, see
 #define FAN_TARGET_MAX 95
 #define FAN_TARGET_STOCK 95
 
-#define NEXHEN_PKG_PORT 9090
+#define REBORNHEN_PKG_PORT 9090
 
 #define DATA_DIR "/user/data/"
 #define USER_DATA_DIR "/user/data"
@@ -91,9 +91,9 @@ static inline void hen_tmp_prepare() {
 #define PLUGIN_DIR HEN_DIRECTORY "plugins/"
 #define PAYLOAD_MANAGER_DIR DATA_DIR "pldmgr/payloads/"
 
-#define DISC_PASS_MARKER SYS_TMP "nexhen-disc-pass"
-#define CLOCK_MARKER SYS_TMP "nexhen-clock"
-#define WELCOME_MARKER SYS_TMP "nexhen-welcome"
+#define DISC_PASS_MARKER SYS_TMP "rebornhen-disc-pass"
+#define CLOCK_MARKER SYS_TMP "rebornhen-clock"
+#define WELCOME_MARKER SYS_TMP "rebornhen-welcome"
 #define DAEMON_READY_MARKER SYS_TMP "daemon_ready"
 #define SHELLUI_READY_MARKER SYS_TMP "shellui_ready"
 #define UPDATE_PENDING_MARKER SYS_TMP "update.pending"
@@ -108,7 +108,7 @@ static inline void hen_tmp_prepare() {
 #ifdef __PROSPERO__
 
 #define DAEMON_RESTART_MARKER SYS_TMP "daemon_restart"
-#define HEADSET_FILE SYS_TMP "nexhen-headset"
+#define HEADSET_FILE SYS_TMP "rebornhen-headset"
 #define THREAD_REGISTRY SYS_TMP "shellui.threads"
 
 #define RNPS_DUMP_DIR HEN_DIRECTORY "dumps/"
@@ -124,6 +124,6 @@ static inline void hen_tmp_prepare() {
 #define HOMEUI_NAV_ITEM_ICON_4 "h4.png"
 #define HOMEUI_NAV_ITEM_ICON_5 "h5.png"
 
-#define RNPS_SICON_NAME "nexhen_sicon"
+#define RNPS_SICON_NAME "reborn_sicon"
 
 #endif

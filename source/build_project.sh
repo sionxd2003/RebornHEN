@@ -1257,14 +1257,23 @@ print_summary() {
 
     if [[ "$result" == ok ]]; then
         mkdir -p "$ROOT/output"
-        for a in nexHEN.elf payload.bin; do
-            [[ -f "$OUTPUT_ROOT/$a" ]] || continue
-            export_name="nexHEN-$PLATFORM.${a##*.}"
-            [[ "$a" == payload.bin ]] && export_name="payload.bin"
-            if cp -f "$OUTPUT_ROOT/$a" "$ROOT/output/$export_name"; then
-                log_cont 20 "exported" "output/$export_name"
-            fi
-        done
+        # RebornHen: export the self-extracting ELF as RebornHen.elf and
+        # RebornHen-<platform>.elf, and the PS4 payload as RebornHen.bin and
+        # payload.bin. Internal build artifacts keep their original names.
+        if [[ -f "$OUTPUT_ROOT/nexHEN.elf" ]]; then
+            for export_name in "RebornHen.elf" "RebornHen-$PLATFORM.elf"; do
+                if cp -f "$OUTPUT_ROOT/nexHEN.elf" "$ROOT/output/$export_name"; then
+                    log_cont 20 "exported" "output/$export_name"
+                fi
+            done
+        fi
+        if [[ -f "$OUTPUT_ROOT/payload.bin" ]]; then
+            for export_name in "RebornHen.bin" "payload.bin"; do
+                if cp -f "$OUTPUT_ROOT/payload.bin" "$ROOT/output/$export_name"; then
+                    log_cont 20 "exported" "output/$export_name"
+                fi
+            done
+        fi
     fi
 
     if [[ -n "$LOG_FILE" ]]; then

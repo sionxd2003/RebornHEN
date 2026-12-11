@@ -277,7 +277,7 @@ static constexpr uint64_t process_magic = 0x4e48504c50494431ULL;
 static std::string pid_path(const std::string &name) {
   char path[128];
 
-  snprintf(path, sizeof(path), PAYLOAD_TMP "nexhen-payload-%016llx.pid",
+  snprintf(path, sizeof(path), PAYLOAD_TMP "rebornhen-payload-%016llx.pid",
            (unsigned long long)fnv_hash(name.data(), name.size()));
   return path;
 }

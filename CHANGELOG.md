@@ -18,7 +18,19 @@ along with this program; see the file COPYING. If not, see
 
 # Changelog
 
-Every release of nexHEN, newest first. Changes apply to both consoles unless marked **PS4** or **PS5**.
+Every release, newest first. Changes apply to both consoles unless marked **PS4** or **PS5**.
+
+## [1.00]
+
+First release of RebornHen, forked from nexHEN v1.05 by ItsJokerZz.
+
+- Rebranded to **RebornHen**: console paths moved to `/data/RebornHen`, exported binaries named `RebornHen.elf` / `RebornHen-PS4.elf` / `RebornHen.bin`, and new RH logos.
+- Added **System Maintenance -> Clean Cache** to the toolbox (clears the WebKit browser cache and the crash logs in `/data/crash`).
+- GitHub Actions workflow builds both consoles and publishes the binaries as downloadable artifacts.
+
+---
+
+The entries below are the upstream nexHEN history this fork is based on.
 
 ## v1.05
 

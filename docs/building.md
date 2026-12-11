@@ -16,13 +16,13 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.
 -->
 
-# Building nexHEN
+# Building RebornHen
 
-nexHEN builds on Linux, or on Windows through WSL, with the SDK and payloads from [ps-payload-dev](https://github.com/ps-payload-dev). They started from [John Törnblom](https://github.com/john-tornblom)'s PS4 and PS5 payload SDKs and payloads, and have been heavily modified since. Use them for the best experience: other SDKs are not supported and may not build nexHEN.
+RebornHen builds on Linux, or on Windows through WSL, with the SDK and payloads from [ps-payload-dev](https://github.com/ps-payload-dev). They started from [John Törnblom](https://github.com/john-tornblom)'s PS4 and PS5 payload SDKs and payloads, and have been heavily modified since. Use them for the best experience: other SDKs are not supported and may not build RebornHen.
 
 - [1. Install the host tools](#1-install-the-host-tools)
 - [2. Install the SDK](#2-install-the-sdk)
-- [3. Build nexHEN](#3-build-nexhen)
+- [3. Build RebornHen](#3-build-rebornhen)
 - [What the build pulls for you](#what-the-build-pulls-for-you)
 - [Build options](#build-options)
 
@@ -36,7 +36,7 @@ wget https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && sudo ./llvm.sh 23
 sudo apt-get install llvm-23 llvm-23-dev lld-23
 ```
 
-Any LLVM from 15 up builds nexHEN, and the newest one found is used. Set `LLVM_CONFIG=/path/to/llvm-config` to pick another. Building the SDK's libc++ needs Clang 21 or newer.
+Any LLVM from 15 up builds RebornHen, and the newest one found is used. Set `LLVM_CONFIG=/path/to/llvm-config` to pick another. Building the SDK's libc++ needs Clang 21 or newer.
 
 ## 2. Install the SDK
 
@@ -53,17 +53,17 @@ sudo -E ./libcxx.sh all
 
 `make all setenv` saves `PS4_PAYLOAD_SDK` and `PS5_PAYLOAD_SDK` to your shell profile. Open a new terminal afterwards so the build can find the SDK. The libc++ step downloads and builds LLVM's C++ library once, which takes a while.
 
-## 3. Build nexHEN
+## 3. Build RebornHen
 
 ```sh
-git clone https://github.com/ItsJokerZz/nexHEN.git
-cd nexHEN
+git clone https://github.com/ItsJokerZz/RebornHen.git
+cd RebornHen
 ./source/build_project.sh
 ```
 
-The first build downloads and builds everything listed below, so it takes longer than the ones after it. When it finishes, `output/PS4/` holds `nexHEN.elf` and `payload.bin`, and `output/PS5/` holds `nexHEN.elf`.
+The first build downloads and builds everything listed below, so it takes longer than the ones after it. When it finishes, `output/PS4/` holds `RebornHen.elf` and `payload.bin`, and `output/PS5/` holds `RebornHen.elf`.
 
-To publish a release that **Update nexHEN** can find, attach the two ELFs as `nexHEN-PS4.elf` and `nexHEN-PS5.elf`. The version and build come from `source/common/source/version.cpp`, and each build counts the build number up by one.
+To publish a release that **Update RebornHen** can find, attach the two ELFs as `RebornHen-PS4.elf` and `RebornHen-PS5.elf`. The version and build come from `source/common/source/version.cpp`, and each build counts the build number up by one.
 
 ## What the build pulls for you
 

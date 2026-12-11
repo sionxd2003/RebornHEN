@@ -30,7 +30,7 @@ along with this program; see the file COPYING. If not, see
 #include "pkg.h"
 
 #define UPDATE_URL                                                             \
-  "https://github.com/" NAME        \
+  "https://github.com/sionxd2003/RebornHEN/releases/latest/download/" NAME        \
   "-" PLATFORM_NAME ".elf"
 
 struct IpcListeners {

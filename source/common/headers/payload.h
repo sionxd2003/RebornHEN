@@ -41,7 +41,7 @@ struct service_definition {
 inline constexpr service_definition service_payloads[] = {
     {ELFLDR, "elfldr", "elfldr.elf", ELFLDR_PORT},
 #ifdef __ORBIS__
-    {BINSRV, "binsrv", "binldr.elf", NEXHEN_PAYLOAD_PORT},
+    {BINSRV, "binsrv", "binldr.elf", REBORNHEN_PAYLOAD_PORT},
 #endif
     {FTPSRV, "ftpsrv", "ftpsrv.elf", 2121},
     {KLOGSRV, "klogsrv", "klogsrv.elf", 3232},
