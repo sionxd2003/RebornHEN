@@ -705,6 +705,13 @@ int main() {
   block_updates();
 
   bool inject_enabled = config_enabled("debug.inject_shellui");
+
+  if (inject_enabled && !access("/mnt/usb0/no_toolbox", F_OK)) {
+    inject_enabled = false;
+    hen_log(INFO,
+            "[Boot] no_toolbox found on USB; skipping Toolbox injection");
+  }
+
   pthread_t injector;
 
   if (inject_enabled &&

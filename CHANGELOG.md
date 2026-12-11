@@ -20,6 +20,15 @@ along with this program; see the file COPYING. If not, see
 
 Every release, newest first. Changes apply to both consoles unless marked **PS4** or **PS5**.
 
+## [1.03]
+
+Recovery and boot-control switches for PS4.
+
+- **kstuff disable switch:** create an empty `no_kstuff` file on USB (`/mnt/usb0/no_kstuff`) or in `/data/RebornHen/` to skip loading kstuff-ng at boot (fpkg/fself support is then unavailable). Useful for recovery or running your own kstuff.
+- **Toolbox injection safety override:** create `/mnt/usb0/no_toolbox` to stop RebornHen injecting its Toolbox at boot, to recover if a bad injection is crashing ShellUI. (The persistent in-menu toggle already exists as `debug.inject_shellui`.)
+
+Investigated but deferred (each needs its own focused, verified work rather than a partial bolt-on): App2USB (relocating installed apps to USB is a large data-moving subsystem with corruption risk), full Toolbox multi-language i18n (a large string refactor plus real translations), a native in-Toolbox game-dumper button (coupled to the external-app mount choreography), in-Toolbox account activation (needs an activation API not currently linked), and fpkg firmware spoofing (delicate, firmware-specific shellcore patching).
+
 ## [1.02]
 
 A power, maintenance and save-management pack for PS4, built on the ShellUI <-> daemon IPC.

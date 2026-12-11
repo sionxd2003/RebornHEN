@@ -767,6 +767,13 @@ static bool kstuff_supports(uint32_t fw) {
 }
 
 static void load_kstuff() {
+  if (!access("/mnt/usb0/no_kstuff", F_OK) ||
+      !access(HEN_DIRECTORY "no_kstuff", F_OK)) {
+    hen_log(WARN, "[Boot] no_kstuff found; skipping kstuff-ng "
+                  "(fpkg/fself support will be unavailable)");
+    return;
+  }
+
   uint32_t firmware = kernel_get_fw_version() >> 16;
 
   if (!kstuff_supports(firmware)) {
