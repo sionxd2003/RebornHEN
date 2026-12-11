@@ -67,6 +67,15 @@ void daemon_idle() {
   update_fan_control();
 
 #ifdef __ORBIS__
+  static bool update_block_init = false;
+
+  if (!update_block_init) {
+    update_block_init = true;
+    apply_update_block(config_enabled("updates.blocked"));
+  }
+#endif
+
+#ifdef __ORBIS__
   static std::string mount_error;
 
   if (rest_pending())

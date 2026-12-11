@@ -900,3 +900,69 @@ int reap_sandboxes(const std::string &keep) {
 }
 
 #endif
+
+#ifdef __ORBIS__
+
+// --- System update blocker --------------------------------------------------
+// Reversible, read-only nullfs overmount of an empty directory over the PS4
+// update staging path, so a system update can neither be downloaded nor
+// installed. Toggled by the persistent "updates.blocked" config setting.
+
+static std::mutex update_block_mutex;
+static const char *const kUpdateSource = HEN_DIRECTORY "noupdate";
+static const char *const kUpdateTarget = "/update";
+
+static bool update_block_mounted() {
+  struct statfs fs {};
+
+  return !statfs(kUpdateTarget, &fs) && !strcmp(fs.f_fstypename, "nullfs") &&
+         !strcmp(fs.f_mntfromname, kUpdateSource);
+}
+
+void apply_update_block(bool on) {
+  std::lock_guard<std::mutex> guard(update_block_mutex);
+
+  const bool mounted = update_block_mounted();
+
+  if (on && !mounted) {
+    struct stat st {};
+
+    if (lstat(kUpdateTarget, &st) || !S_ISDIR(st.st_mode)) {
+      hen_log(INFO, "[Updates] %s is not present; nothing to block",
+              kUpdateTarget);
+      return;
+    }
+
+    mkdir(HEN_DIRECTORY, 0777);
+    mkdir(kUpdateSource, 0777);
+
+    const char *words[] = {"fstype", "nullfs", "from",
+                           kUpdateSource, "fspath", kUpdateTarget};
+    struct iovec iov[6];
+
+    for (unsigned i = 0; i < 6; ++i) {
+      iov[i].iov_base = (void *)words[i];
+      iov[i].iov_len = strlen(words[i]) + 1;
+    }
+
+    if (nmount(iov, 6, MNT_RDONLY)) {
+      hen_log(WARN, "[Updates] Could not block updates (errno %d)", errno);
+      return;
+    }
+
+    if (!update_block_mounted()) {
+      unmount(kUpdateTarget, 0);
+      hen_log(WARN, "[Updates] Update block did not verify; reverted");
+      return;
+    }
+
+    hen_log(PASS, "[Updates] System updates are blocked");
+  } else if (!on && mounted) {
+    if (unmount(kUpdateTarget, MNT_FORCE))
+      hen_log(WARN, "[Updates] Could not unblock updates (errno %d)", errno);
+    else
+      hen_log(INFO, "[Updates] System updates are allowed again");
+  }
+}
+
+#endif

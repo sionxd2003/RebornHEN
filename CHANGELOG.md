@@ -20,6 +20,14 @@ along with this program; see the file COPYING. If not, see
 
 Every release, newest first. Changes apply to both consoles unless marked **PS4** or **PS5**.
 
+## [1.01]
+
+New native PS4 utilities, built on the RebornHen ShellUI <-> daemon IPC.
+
+- **Cooling / Fan Control** (Configuration > System): set a fan target temperature — Automatic, 65 C, 70 C or 75 C — applied through the existing `/dev/icc_fan` controller.
+- **System Update Blocker** (Configuration > System): a persistent switch (`updates.blocked` in config) that overmounts the PS4 update path with a read-only empty filesystem so system updates cannot download or install. Reversible; re-applied on boot.
+- **Backup Saves to USB** (System Maintenance): copies `/user/home/*/savedata` to `RebornHen_SaveBackup` on a connected USB drive, with a result notification.
+
 ## [1.00]
 
 First release of RebornHen, forked from nexHEN v1.05 by ItsJokerZz.

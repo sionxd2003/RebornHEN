@@ -89,6 +89,7 @@ along with this program; see the file COPYING. If not, see
 #define SHELLUI_OPTION_RAM_SIZE (1u << 29)
 #define SHELLUI_OPTION_VRAM_SIZE (1u << 30)
 #define SHELLUI_OPTION_RPCSRV (1u << 31)
+#define SHELLUI_OPTION_UPDATE_BLOCK (1ull << 39)
 #define SHELLUI_OPTION_WEBSRV (1ull << 32)
 #define SHELLUI_OPTION_SHSRV (1ull << 33)
 #define SHELLUI_OPTION_FRAME_TIME (1ull << 34)
@@ -121,6 +122,7 @@ inline constexpr ShellUISetting shellui_settings[] = {
     {SHELLUI_OPTION_BINSRV, "services.binsrv", "id_config_services_binsrv"},
     {SHELLUI_OPTION_HIDE_PSN, "home_screen.hide_psn_tiles",
      "id_config_home_screen_hide_psn_tiles"},
+    {SHELLUI_OPTION_UPDATE_BLOCK, "updates.blocked", "id_config_update_block"},
 #endif
     {SHELLUI_OPTION_RPCSRV, "services.rpcsrv", "id_config_services_rpcsrv"},
     {SHELLUI_OPTION_GAME, "overlay.enable", "id_config_overlay_enable"},

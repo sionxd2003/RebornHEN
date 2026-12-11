@@ -445,6 +445,16 @@ int on_press_detour(MonoObject *Instance, MonoObject *element, MonoObject *e) {
     ipc_send(ACTION, {(int32_t)ACTION_RESTART_DAEMON});
   } else if (id == "id_clean_cache") {
     ipc_send(ACTION, {(int32_t)ACTION_CLEAN_CACHE});
+  } else if (id == "id_fan_auto") {
+    ipc_send(ACTION, {(int32_t)ACTION_FAN_AUTO});
+  } else if (id == "id_fan_65") {
+    ipc_send(ACTION, {(int32_t)ACTION_FAN_65});
+  } else if (id == "id_fan_70") {
+    ipc_send(ACTION, {(int32_t)ACTION_FAN_70});
+  } else if (id == "id_fan_75") {
+    ipc_send(ACTION, {(int32_t)ACTION_FAN_75});
+  } else if (id == "id_backup_saves") {
+    ipc_send(ACTION, {(int32_t)ACTION_BACKUP_SAVES});
   } else if (id == "id_remote_play") {
     show_remote_play(current_setting_page(), element);
   } else if (id == "id_config_fan_reset") {

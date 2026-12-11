@@ -63,6 +63,9 @@ bool restart_allowed(bool daemon, std::string &message);
 void restart_now(bool daemon);
 
 bool mount_drives(bool wanted, std::string &message);
+#ifdef __ORBIS__
+void apply_update_block(bool on);
+#endif
 
 void arm_disc_pass();
 bool sync_clock(std::string &message);

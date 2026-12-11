@@ -92,6 +92,21 @@ int toolbox_command(const std::string &id) {
   if (id == "id_clean_cache")
     return ACTION | ACTION_CLEAN_CACHE << kToolboxShift;
 
+  if (id == "id_fan_auto")
+    return ACTION | ACTION_FAN_AUTO << kToolboxShift;
+
+  if (id == "id_fan_65")
+    return ACTION | ACTION_FAN_65 << kToolboxShift;
+
+  if (id == "id_fan_70")
+    return ACTION | ACTION_FAN_70 << kToolboxShift;
+
+  if (id == "id_fan_75")
+    return ACTION | ACTION_FAN_75 << kToolboxShift;
+
+  if (id == "id_backup_saves")
+    return ACTION | ACTION_BACKUP_SAVES << kToolboxShift;
+
   return -1;
 }
 

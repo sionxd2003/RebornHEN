@@ -373,6 +373,11 @@ Reply setting(Request &request) {
     mount_drives(saved, message);
   }
 
+#ifdef __ORBIS__
+  if (key == "updates.blocked")
+    apply_update_block(saved);
+#endif
+
   return ok(saved ? "1" : "0");
 }
 
@@ -589,6 +594,138 @@ Reply clean_cache() {
   return ok(std::to_string(total));
 }
 
+bool backup_copy_tree(const std::string &src, const std::string &dst) {
+  struct stat st {};
+
+  if (lstat(src.c_str(), &st))
+    return false;
+
+  if (S_ISDIR(st.st_mode)) {
+    mkdir(dst.c_str(), 0777);
+
+    std::vector<std::string> names;
+
+    if (!list_dir(src, names))
+      return false;
+
+    bool ok = true;
+
+    for (const std::string &name : names)
+      ok &= backup_copy_tree(src + "/" + name, dst + "/" + name);
+
+    return ok;
+  }
+
+  int in = open(src.c_str(), O_RDONLY);
+
+  if (in < 0)
+    return false;
+
+  int out = open(dst.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+  if (out < 0) {
+    close(in);
+    return false;
+  }
+
+  char buffer[65536];
+  ssize_t got;
+  bool ok = true;
+
+  while ((got = read(in, buffer, sizeof(buffer))) > 0)
+    if (write(out, buffer, (size_t)got) != got) {
+      ok = false;
+      break;
+    }
+
+  if (got < 0)
+    ok = false;
+
+  close(in);
+  close(out);
+
+  return ok;
+}
+
+Reply fan_preset(unsigned temp) {
+  std::string error;
+
+  if (temp == 0) {
+    int stock = config_integer("fan.stock", 0);
+
+    if (stock < (int)FAN_TARGET_MIN || stock > (int)FAN_TARGET_MAX)
+      return fail("The stock fan target is not known yet");
+
+    temp = (unsigned)stock;
+
+    if (!set_fan_target(temp, error))
+      return fail(error);
+
+    notify("Fan control: Automatic (stock %u C)", temp);
+
+    return ok("auto");
+  }
+
+  if (!set_fan_target(temp, error))
+    return fail(error);
+
+  notify("Fan control: target set to %u C", temp);
+
+  return ok(std::to_string(temp));
+}
+
+Reply backup_saves() {
+  const char *usb = nullptr;
+
+  for (const char *candidate :
+       {"/mnt/usb0", "/mnt/usb1", "/mnt/usb2", "/mnt/usb3"}) {
+    struct stat st {};
+
+    if (!stat(candidate, &st) && S_ISDIR(st.st_mode)) {
+      usb = candidate;
+      break;
+    }
+  }
+
+  if (!usb) {
+    notify("Save backup failed: no USB drive found at /mnt/usb0");
+    return fail("No USB drive is connected");
+  }
+
+  const std::string root = std::string(usb) + "/RebornHen_SaveBackup";
+
+  mkdir(root.c_str(), 0777);
+
+  std::vector<std::string> users;
+  int copied = 0, failed = 0;
+
+  if (list_dir("/user/home", users)) {
+    for (const std::string &user : users) {
+      const std::string saves = "/user/home/" + user + "/savedata";
+      struct stat st {};
+
+      if (stat(saves.c_str(), &st) || !S_ISDIR(st.st_mode))
+        continue;
+
+      if (backup_copy_tree(saves, root + "/" + user + "_savedata"))
+        ++copied;
+      else
+        ++failed;
+    }
+  }
+
+  if (copied == 0 && failed == 0) {
+    rmdir(root.c_str());
+    notify("Save backup: no save data was found under /user/home");
+    return ok("0");
+  }
+
+  notify("Save backup: %d folder(s) copied to USB%s", copied,
+         failed ? " (some failed)" : "");
+
+  return ok(std::to_string(copied));
+}
+
 Reply action(Request &request) {
   int32_t value = 0;
   std::string name, path, message;
@@ -657,6 +794,21 @@ Reply action(Request &request) {
 
   case ACTION_CLEAN_CACHE:
     return clean_cache();
+
+  case ACTION_FAN_AUTO:
+    return fan_preset(0);
+
+  case ACTION_FAN_65:
+    return fan_preset(65);
+
+  case ACTION_FAN_70:
+    return fan_preset(70);
+
+  case ACTION_FAN_75:
+    return fan_preset(75);
+
+  case ACTION_BACKUP_SAVES:
+    return backup_saves();
   }
 
   return fail("Unknown action");
